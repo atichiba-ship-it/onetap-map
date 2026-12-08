@@ -608,6 +608,23 @@
   });
   window.addEventListener('hashchange', route);
 
+  // オープニング: 約3秒の演出のあと「はじめる」で本画面へ。途中でタップするとスキップ
+  var opening = $('opening');
+  var wrap = document.querySelector('.wrap');
+  function focusStart() { if (!opening.hidden) $('op-start').focus({ preventScroll: true }); }
+  function finishOpening() { opening.classList.add('op-skip'); focusStart(); }
+  $('op-start').addEventListener('animationend', focusStart);
+  if (reduceMotion) focusStart();
+  function closeOpening() {
+    opening.classList.add('op-out');
+    wrap.removeAttribute('inert');
+    document.body.classList.remove('op-lock');
+    setTimeout(function () { opening.hidden = true; }, reduceMotion ? 0 : 400);
+  }
+  opening.addEventListener('click', function (e) {
+    if (e.target.closest('#op-start')) closeOpening(); else finishOpening();
+  });
+
   renderAll();
   route();
   window.__onetapReady = true;

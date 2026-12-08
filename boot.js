@@ -5,6 +5,11 @@
   var errors = [];
 
   function show(title) {
+    var op = document.getElementById('opening');
+    if (op) op.hidden = true;
+    document.body.classList.remove('op-lock');
+    var wrap = document.querySelector('.wrap');
+    if (wrap) wrap.removeAttribute('inert');
     var box = document.getElementById('boot');
     if (!box) return;
     box.hidden = false;

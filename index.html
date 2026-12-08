@@ -19,8 +19,20 @@
 <link rel="stylesheet" href="fonts/dotgothic16.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="wrap">
+<body class="op-lock">
+<!-- オープニング -->
+<div id="opening" class="opening" role="dialog" aria-modal="true" aria-label="ワンタップ地図 オープニング">
+  <div class="op-stars" aria-hidden="true"></div>
+  <div class="op-inner">
+    <img class="op-icon" src="icon.svg" alt="" width="96" height="96">
+    <p class="op-title" aria-hidden="true"><span class="l1">ワ</span><span class="l2">ン</span><span class="l3">タ</span><span class="l4">ッ</span><span class="l5">プ</span><span class="l6">地</span><span class="l7">図</span></p>
+    <p class="op-sub">〜　きょう　も　よい　たび　を　〜</p>
+    <button type="button" class="cmd op-start" id="op-start">はじめる</button>
+  </div>
+  <p class="op-skip-hint" aria-hidden="true">タップ　で　スキップ</p>
+</div>
+
+<div class="wrap" inert>
 
 <header class="win top">
   <a class="brand" href="#/" aria-label="ワンタップ地図 ホーム">

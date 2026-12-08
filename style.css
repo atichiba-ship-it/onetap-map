@@ -234,3 +234,68 @@ input[type="text"]:focus { outline: 0; border-color: var(--gold); box-shadow: 0 
 
 /* ことばの とちゅうで 改行しない（全角スペースで だけ 折り返す。長すぎる語は はみ出さないよう 折る） */
 body { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+
+/* ---------- オープニング ---------- */
+body.op-lock { overflow: hidden; }
+.opening {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #000; color: var(--fg); text-align: center;
+  padding: env(safe-area-inset-top) 2rem env(safe-area-inset-bottom);
+  -webkit-tap-highlight-color: transparent; cursor: pointer;
+  transition: opacity .4s steps(4);
+}
+.opening.op-out { opacity: 0; pointer-events: none; }
+.op-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 18%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 12%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 34% 72%, #ffd84a 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 64%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 56% 32%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 20% 88%, #fff 0 1px, transparent 2px);
+  background-size: 160px 160px, 220px 220px, 260px 260px, 300px 300px, 190px 190px, 240px 240px;
+  animation: op-fade .6s steps(4) both, op-twinkle 1.6s steps(2) .6s infinite;
+}
+.op-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+.op-icon { width: 9.6rem; height: 9.6rem; image-rendering: pixelated; animation: op-drop 1s steps(10) .3s both; }
+.op-title { margin: 0; font-size: clamp(3.6rem, 12vw, 6.4rem); line-height: 1.2; letter-spacing: .12em; white-space: nowrap; }
+.op-title span { display: inline-block; animation: op-pop .3s steps(3) both, op-glint .5s steps(2) 2.2s both; }
+.op-title .l1 { animation-delay: 1.0s, 2.2s; }
+.op-title .l2 { animation-delay: 1.15s, 2.25s; }
+.op-title .l3 { animation-delay: 1.3s, 2.3s; }
+.op-title .l4 { animation-delay: 1.45s, 2.35s; }
+.op-title .l5 { animation-delay: 1.6s, 2.4s; }
+.op-title .l6 { animation-delay: 1.75s, 2.45s; }
+.op-title .l7 { animation-delay: 1.9s, 2.5s; }
+.op-sub { margin: 0; font-size: 1.6rem; color: var(--dim); animation: op-fade .4s steps(4) 2.6s both; }
+.op-start { margin-top: 2.4rem; font-size: 2.2rem; min-height: 5.6rem; padding-left: 3.2rem; animation: op-appear .01s 3s both; }
+.op-start::before { opacity: 1; font-size: 1.6rem; left: .4rem; animation: blink 1s steps(1) infinite; }
+.op-skip-hint { position: absolute; bottom: max(2.4rem, env(safe-area-inset-bottom)); margin: 0; font-size: 1.2rem; color: #55556a; animation: op-hide .01s 3s both; }
+
+@keyframes op-fade { from { opacity: 0; } }
+@keyframes op-twinkle { 50% { opacity: .55; } }
+@keyframes op-drop { 0% { transform: translateY(-60vh); } 60% { transform: translateY(0); } 75% { transform: translateY(-1.6rem); } 100% { transform: translateY(0); } }
+@keyframes op-pop { from { opacity: 0; transform: translateY(-.5em) scale(1.4); } }
+@keyframes op-glint { 50% { color: var(--gold); } }
+@keyframes op-appear { from { visibility: hidden; opacity: 0; } }
+@keyframes op-hide { to { visibility: hidden; } }
+
+/* スキップ・動きを減らす設定: すぐに最後の状態を見せる */
+.opening.op-skip *, .opening.op-skip { animation: none !important; }
+.opening.op-skip .op-start::before { animation: blink 1s steps(1) infinite !important; }
+.opening.op-skip .op-skip-hint { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .op-skip-hint { visibility: hidden; }
+  .op-start::before { opacity: 1; }
+}
+
+/* アニメ終了後は 通常のスタイルに戻す（終わりの値を保持しない。WebKit の丸め誤差で 途中の値に止まるのを防ぐ） */
+.op-stars { animation: op-fade .6s steps(4) backwards, op-twinkle 1.6s steps(2) .6s infinite; }
+.op-icon { animation: op-drop 1s steps(10) .3s backwards; }
+.op-title span { animation: op-pop .3s steps(3) backwards, op-glint .5s steps(2) 2.2s; }
+.op-sub { animation: op-fade .4s steps(4) 2.6s backwards; }
+.op-start { animation: op-appear .01s 3s backwards; }
+.op-skip-hint { visibility: hidden; animation: op-hint 3s; }
+@keyframes op-hint { from, to { visibility: visible; } }
