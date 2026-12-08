@@ -3,98 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#fffaf0">
+<meta name="theme-color" content="#000010">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="ワンタップ地図">
 <meta name="format-detection" content="telephone=no, address=no">
 <title>ワンタップ地図</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="fonts/dotgothic16.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="site-header">
+<div class="wrap">
+
+<header class="win top">
   <a class="brand" href="#/" aria-label="ワンタップ地図 ホーム">
-    <span class="brand-mark" aria-hidden="true"></span>
-    <span class="brand-name">ワンタップ地図</span>
+    <img class="brand-icon" src="icon.svg" alt="" width="28" height="28">
+    <span>ワンタップ地図</span>
   </a>
-  <nav class="nav" aria-label="メイン">
-    <a href="#/" data-nav="today">今日</a>
-    <a href="#/places" data-nav="places">住所一覧</a>
-    <a href="#/settings" data-nav="settings">設定</a>
+  <nav class="cmd-row" aria-label="メイン">
+    <a class="cmd" href="#/" data-nav="today">本日</a>
+    <a class="cmd" href="#/places" data-nav="places">住所一覧</a>
+    <a class="cmd" href="#/settings" data-nav="settings">設定</a>
   </nav>
 </header>
 
 <main>
-  <div id="boot" class="boot" role="alert"><p class="boot-title">読み込み中…</p></div>
+  <div id="boot" class="win boot" role="alert"><p class="boot-title">読み込んでいます…</p></div>
 
-  <!-- 今日のリスト -->
+  <!-- 本日の行き先 -->
   <section id="view-today" class="view" hidden>
-    <div class="hero">
-      <h1 class="display">今日の行き先</h1>
-      <p class="hero-sub"><span id="today-date"></span><span class="sep">/</span><span id="today-count" class="count">0</span> 件中 <span id="today-done" class="count">0</span> 件完了</p>
+    <div class="win talk">
+      <p class="win-title">案内人</p>
+      <p class="talk-text" id="talk-today" aria-hidden="true"></p><p class="sr-only" id="talk-today-sr" aria-live="polite"></p>
+      <div class="cmd-row" id="talk-today-cmds"></div>
     </div>
 
-    <ol id="today-list" class="place-list today-list"></ol>
-    <div id="today-empty" class="empty" hidden>
-      <p>今日の行き先がまだありません。</p>
-      <p class="muted">下の「登録住所から追加」で、今日まわる住所を選んでください。</p>
+    <div class="win status">
+      <p class="status-date" id="today-date"></p>
+      <dl class="stats">
+        <div><dt>行き先</dt><dd id="today-count">0</dd></div>
+        <div><dt>到着</dt><dd id="today-done">0</dd></div>
+      </dl>
+      <div class="bar" aria-hidden="true"><span id="today-bar"></span></div>
+    </div>
+
+    <div class="win" id="today-win">
+      <h1 class="win-title">本日の行き先</h1>
+      <ol id="today-list" class="rows today-list"></ol>
+      <p id="today-empty" class="say" hidden>まだ行き先が決まっていません。</p>
     </div>
 
     <div id="next-bar" class="next-bar" hidden>
-      <a id="btn-next" class="btn btn-next" target="_blank" rel="noopener noreferrer">
-        <span class="next-label">次へ</span>
+      <a id="btn-next" class="win btn-next" target="_blank" rel="noopener noreferrer">
+        <span class="next-label">出発する</span>
         <span id="next-name" class="next-name"></span>
-        <span class="arrow" aria-hidden="true">→</span>
       </a>
-      <div id="next-done" class="next-done" hidden>
-        <span>今日の行き先はすべて完了しました</span>
-        <button type="button" class="btn btn-ghost" id="btn-restart">最初から</button>
+      <div id="next-done" class="win next-done" hidden>
+        <span>すべて まわりました！</span>
+        <button type="button" class="cmd" id="btn-restart">最初から</button>
       </div>
-      <button type="button" class="btn btn-danger" id="btn-clear-today">クリア</button>
+      <button type="button" class="win btn-clear" id="btn-clear-today">クリア</button>
     </div>
 
-    <div class="block">
-      <h2 class="block-title"><span class="num">＋</span>登録住所から追加</h2>
-      <ul id="pick-list" class="manage-list"></ul>
-      <div id="pick-empty" hidden>
-        <p class="muted">住所がまだ登録されていません。</p>
-        <p><a class="btn" href="#/settings">住所を登録する<span class="arrow" aria-hidden="true">→</span></a></p>
-      </div>
+    <div class="win" id="pick-win">
+      <h2 class="win-title">登録した住所から えらぶ</h2>
+      <ul id="pick-list" class="rows"></ul>
+      <p id="pick-empty" class="say" hidden>登録された住所が まだありません。</p>
     </div>
   </section>
 
-  <!-- すべての住所 -->
+  <!-- 住所一覧 -->
   <section id="view-places" class="view" hidden>
-    <div class="hero">
-      <h1 class="display">住所一覧</h1>
-      <p class="hero-sub"><span id="place-count" class="count">0</span> 件の登録先<span class="sep">/</span>タップで地図を開く</p>
+    <div class="win talk">
+      <p class="win-title">案内人</p>
+      <p class="talk-text" id="talk-places" aria-hidden="true"></p><p class="sr-only" id="talk-places-sr" aria-live="polite"></p>
+      <div class="cmd-row" id="talk-places-cmds"></div>
     </div>
-    <ol id="place-list" class="place-list"></ol>
-    <div id="empty" class="empty" hidden>
-      <p>まだ住所が登録されていません。</p>
-      <a class="btn" href="#/settings">住所を登録する<span class="arrow" aria-hidden="true">→</span></a>
+    <div class="win">
+      <h1 class="win-title">住所一覧</h1>
+      <ol id="place-list" class="rows"></ol>
+      <p id="empty" class="say" hidden>登録された住所が まだありません。</p>
     </div>
   </section>
 
-  <!-- 設定画面 -->
+  <!-- 設定 -->
   <section id="view-settings" class="view" hidden>
-    <div class="hero">
-      <h1 class="display">設定</h1>
-      <p class="hero-sub">住所の登録と、地図の開き方の設定</p>
+    <div class="win talk">
+      <p class="win-title">案内人</p>
+      <p class="talk-text" id="talk-settings" aria-hidden="true"></p><p class="sr-only" id="talk-settings-sr" aria-live="polite"></p>
     </div>
 
-    <div class="block">
-      <h2 class="block-title"><span class="num">01</span><span id="form-title">住所を登録</span></h2>
+    <div class="win">
+      <h1 class="win-title" id="form-title">住所を登録する</h1>
       <form id="place-form" class="form" novalidate autocomplete="off">
         <label class="field">
           <span class="label">名前<em>必須</em></span>
-          <input id="f-name" type="text" maxlength="40" placeholder="例）自宅、実家、事務所" required>
+          <input id="f-name" type="text" maxlength="40" placeholder="例）自宅、事務所" required>
         </label>
         <label class="field">
           <span class="label">住所<em>必須</em></span>
@@ -105,23 +116,23 @@
           <input id="f-memo" type="text" maxlength="80" placeholder="例）駐車場は裏側">
         </label>
         <p id="form-error" class="form-error" role="alert" hidden></p>
-        <div class="form-actions">
-          <button type="submit" class="btn" id="f-submit">登録する<span class="arrow" aria-hidden="true">→</span></button>
-          <button type="button" class="btn btn-ghost" id="f-cancel" hidden>キャンセル</button>
+        <div class="cmd-row">
+          <button type="submit" class="cmd" id="f-submit">登録する</button>
+          <button type="button" class="cmd" id="f-cancel" hidden>やめる</button>
         </div>
       </form>
     </div>
 
-    <div class="block">
-      <h2 class="block-title"><span class="num">02</span>登録済みの住所</h2>
-      <ol id="manage-list" class="manage-list"></ol>
-      <p id="manage-empty" class="muted" hidden>登録済みの住所はありません。</p>
+    <div class="win">
+      <h2 class="win-title">登録済みの住所</h2>
+      <ol id="manage-list" class="rows"></ol>
+      <p id="manage-empty" class="say" hidden>登録済みの住所は ありません。</p>
     </div>
 
-    <div class="block">
-      <h2 class="block-title"><span class="num">03</span>Google マップ</h2>
+    <div class="win">
+      <h2 class="win-title">Google マップ</h2>
       <fieldset class="choice">
-        <legend class="label">「次へ」で Google マップを自動で開く</legend>
+        <legend class="label">「次へ」で Google マップを 自動で開く</legend>
         <label><input type="radio" name="autoOpen" value="granted"><span>許可する</span></label>
         <label><input type="radio" name="autoOpen" value="denied"><span>許可しない</span></label>
       </fieldset>
@@ -132,36 +143,46 @@
       </fieldset>
     </div>
 
-    <div class="block">
-      <h2 class="block-title"><span class="num">04</span>データ</h2>
-      <p class="muted">登録内容はこの端末のブラウザ内だけに保存され、外部へ送信されません。機種変更時はバックアップを書き出してください。</p>
-      <div class="form-actions">
-        <button type="button" class="btn btn-ghost" id="btn-export">バックアップを書き出す</button>
-        <button type="button" class="btn btn-ghost" id="btn-import">バックアップを読み込む</button>
-        <button type="button" class="btn btn-danger" id="btn-clear">すべて削除</button>
+    <div class="win">
+      <h2 class="win-title">データ</h2>
+      <p class="hint">登録した内容は この端末の中だけに保存され、外へは送られません。機種変更のときは バックアップを書き出してください。</p>
+      <div class="cmd-row">
+        <button type="button" class="cmd" id="btn-export">バックアップを書き出す</button>
+        <button type="button" class="cmd" id="btn-import">バックアップを読み込む</button>
+        <button type="button" class="cmd danger" id="btn-clear">すべて削除する</button>
       </div>
       <input type="file" id="import-file" accept="application/json,.json" hidden>
     </div>
   </section>
 </main>
 
-<footer class="site-footer">
-  <p class="footer-display" aria-hidden="true">ワンタップ地図</p>
-  <p>データは端末内にのみ保存されます。ログイン不要・外部送信なし。</p>
+<footer class="foot">
+  <p>データは端末の中だけに保存されます。ログイン不要・外部送信なし。</p>
 </footer>
+</div>
 
-<!-- Google マップ自動起動の許可確認 -->
-<dialog id="perm" class="dialog" aria-labelledby="perm-title">
-  <p class="num">許可の確認</p>
-  <h2 id="perm-title">Google マップを自動で開くことを許可しますか？</h2>
-  <p class="muted">許可すると、「次へ」を押すたびに次の住所を Google マップで自動的に開きます。送られるのは開く住所だけです。設定画面でいつでも変更できます。</p>
-  <div class="form-actions">
-    <a id="perm-allow" class="btn" target="_blank" rel="noopener noreferrer">許可して開く<span class="arrow" aria-hidden="true">→</span></a>
-    <button type="button" class="btn btn-ghost" id="perm-deny">許可しない</button>
+<!-- Google マップ自動起動の許可 -->
+<dialog id="perm" class="win dialog" aria-labelledby="perm-title">
+  <p class="win-title">案内人</p>
+  <p id="perm-title" class="say-big">Google マップを 自動で開いても よろしいですか？</p>
+  <p class="hint">許可していただくと「次へ」を押すたびに、次の住所を Google マップで お開きします。送られるのは 開く住所だけです。設定で いつでも変えられます。</p>
+  <div class="cmd-col">
+    <a id="perm-allow" class="cmd" target="_blank" rel="noopener noreferrer">はい（開く）</a>
+    <button type="button" class="cmd" id="perm-deny">いいえ</button>
   </div>
 </dialog>
 
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<!-- はい／いいえ の確認 -->
+<dialog id="ask" class="win dialog" aria-labelledby="ask-msg">
+  <p class="win-title">案内人</p>
+  <p id="ask-msg" class="say-big"></p>
+  <div class="cmd-col">
+    <button type="button" class="cmd" id="ask-yes">はい</button>
+    <button type="button" class="cmd" id="ask-no">いいえ</button>
+  </div>
+</dialog>
+
+<div id="toast" class="win toast" hidden><span id="toast-text" aria-hidden="true"></span><span class="sr-only" id="toast-sr" role="status" aria-live="polite"></span><span class="more" aria-hidden="true">▼</span></div>
 <noscript><p class="noscript">このアプリを使うには JavaScript を有効にしてください。</p></noscript>
 <script src="boot.js"></script>
 <script src="app.js" defer></script>
