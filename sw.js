@@ -1,6 +1,6 @@
 /* オフライン起動用。自サイトのファイルだけを扱い、通信できるときは常に最新を取りにいく。 */
 'use strict';
-var CACHE = 'onetap-map-v5';
+var CACHE = 'onetap-map-v6';
 var FILES = ['./', 'index.html', 'style.css', 'app.js', 'boot.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png', 'fonts/dotgothic16.css'];
 
 self.addEventListener('install', function (e) {

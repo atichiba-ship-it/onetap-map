@@ -27,20 +27,20 @@
     <img class="brand-icon" src="icon.svg" alt="" width="28" height="28">
     <span>ワンタップ地図</span>
   </a>
-  <nav class="cmd-row" aria-label="メイン">
-    <a class="cmd" href="#/" data-nav="today">本日</a>
-    <a class="cmd" href="#/places" data-nav="places">住所一覧</a>
-    <a class="cmd" href="#/settings" data-nav="settings">設定</a>
+  <nav class="menu" aria-label="メニュー">
+    <a class="cmd" href="#/" data-nav="today">きょう　は　どこに　いく？</a>
+    <a class="cmd" href="#/places" data-nav="places">ばしょ　いちらん</a>
+    <a class="cmd" href="#/settings" data-nav="settings">いきさき　とうろく</a>
   </nav>
 </header>
 
 <main>
-  <div id="boot" class="win boot" role="alert"><p class="boot-title">読み込んでいます…</p></div>
+  <div id="boot" class="win boot" role="alert"><p class="boot-title">よみこみちゅう…</p></div>
 
   <!-- 本日の行き先 -->
   <section id="view-today" class="view" hidden>
     <div class="win talk">
-      <p class="win-title">案内人</p>
+      <p class="win-title">あんないにん</p>
       <p class="talk-text" id="talk-today" aria-hidden="true"></p><p class="sr-only" id="talk-today-sr" aria-live="polite"></p>
       <div class="cmd-row" id="talk-today-cmds"></div>
     </div>
@@ -48,108 +48,108 @@
     <div class="win status">
       <p class="status-date" id="today-date"></p>
       <dl class="stats">
-        <div><dt>行き先</dt><dd id="today-count">0</dd></div>
-        <div><dt>到着</dt><dd id="today-done">0</dd></div>
+        <div><dt>いきさき</dt><dd id="today-count">0</dd></div>
+        <div><dt>ついた</dt><dd id="today-done">0</dd></div>
       </dl>
       <div class="bar" aria-hidden="true"><span id="today-bar"></span></div>
     </div>
 
     <div class="win" id="today-win">
-      <h1 class="win-title">本日の行き先</h1>
+      <h1 class="win-title">いきさき</h1>
       <ol id="today-list" class="rows today-list"></ol>
-      <p id="today-empty" class="say" hidden>まだ行き先が決まっていません。</p>
+      <p id="today-empty" class="say" hidden>まだ　いきさき　が　ないよ。</p>
     </div>
 
     <div id="next-bar" class="next-bar" hidden>
       <a id="btn-next" class="win btn-next" target="_blank" rel="noopener noreferrer">
-        <span class="next-label">出発する</span>
+        <span class="next-label">しゅっぱつ</span>
         <span id="next-name" class="next-name"></span>
       </a>
       <div id="next-done" class="win next-done" hidden>
-        <span>すべて まわりました！</span>
-        <button type="button" class="cmd" id="btn-restart">最初から</button>
+        <span>ぜんぶ　まわった！</span>
+        <button type="button" class="cmd" id="btn-restart">さいしょ　から</button>
       </div>
       <button type="button" class="win btn-clear" id="btn-clear-today">クリア</button>
     </div>
 
     <div class="win" id="pick-win">
-      <h2 class="win-title">登録した住所から えらぶ</h2>
+      <h2 class="win-title">ばしょ　いちらん　から　えらぶ</h2>
       <ul id="pick-list" class="rows"></ul>
-      <p id="pick-empty" class="say" hidden>登録された住所が まだありません。</p>
+      <p id="pick-empty" class="say" hidden>まだ　ばしょ　が　ないよ。</p>
     </div>
   </section>
 
   <!-- 住所一覧 -->
   <section id="view-places" class="view" hidden>
     <div class="win talk">
-      <p class="win-title">案内人</p>
+      <p class="win-title">あんないにん</p>
       <p class="talk-text" id="talk-places" aria-hidden="true"></p><p class="sr-only" id="talk-places-sr" aria-live="polite"></p>
       <div class="cmd-row" id="talk-places-cmds"></div>
     </div>
     <div class="win">
-      <h1 class="win-title">住所一覧</h1>
+      <h1 class="win-title">ばしょ　いちらん</h1>
       <ol id="place-list" class="rows"></ol>
-      <p id="empty" class="say" hidden>登録された住所が まだありません。</p>
+      <p id="empty" class="say" hidden>まだ　ばしょ　が　ないよ。</p>
     </div>
   </section>
 
   <!-- 設定 -->
   <section id="view-settings" class="view" hidden>
     <div class="win talk">
-      <p class="win-title">案内人</p>
+      <p class="win-title">あんないにん</p>
       <p class="talk-text" id="talk-settings" aria-hidden="true"></p><p class="sr-only" id="talk-settings-sr" aria-live="polite"></p>
     </div>
 
     <div class="win">
-      <h1 class="win-title" id="form-title">住所を登録する</h1>
+      <h1 class="win-title" id="form-title">ばしょ　を　とうろく</h1>
       <form id="place-form" class="form" novalidate autocomplete="off">
         <label class="field">
-          <span class="label">名前<em>必須</em></span>
-          <input id="f-name" type="text" maxlength="40" placeholder="例）自宅、事務所" required>
+          <span class="label">なまえ<em>ひっす</em></span>
+          <input id="f-name" type="text" maxlength="40" placeholder="れい）じたく、じむしょ" required>
         </label>
         <label class="field">
-          <span class="label">住所<em>必須</em></span>
-          <input id="f-address" type="text" maxlength="200" placeholder="例）東京都千代田区丸の内1-9-1" required>
+          <span class="label">じゅうしょ<em>ひっす</em></span>
+          <input id="f-address" type="text" maxlength="200" placeholder="れい）東京都千代田区丸の内1-9-1" required>
         </label>
         <label class="field">
           <span class="label">メモ</span>
-          <input id="f-memo" type="text" maxlength="80" placeholder="例）駐車場は裏側">
+          <input id="f-memo" type="text" maxlength="80" placeholder="れい）ちゅうしゃじょう　は　うらがわ">
         </label>
         <p id="form-error" class="form-error" role="alert" hidden></p>
         <div class="cmd-row">
-          <button type="submit" class="cmd" id="f-submit">登録する</button>
+          <button type="submit" class="cmd" id="f-submit">とうろく　する</button>
           <button type="button" class="cmd" id="f-cancel" hidden>やめる</button>
         </div>
       </form>
     </div>
 
     <div class="win">
-      <h2 class="win-title">登録済みの住所</h2>
+      <h2 class="win-title">とうろく　ずみ</h2>
       <ol id="manage-list" class="rows"></ol>
-      <p id="manage-empty" class="say" hidden>登録済みの住所は ありません。</p>
+      <p id="manage-empty" class="say" hidden>まだ　ばしょ　が　ないよ。</p>
     </div>
 
     <div class="win">
       <h2 class="win-title">Google マップ</h2>
       <fieldset class="choice">
-        <legend class="label">「次へ」で Google マップを 自動で開く</legend>
-        <label><input type="radio" name="autoOpen" value="granted"><span>許可する</span></label>
-        <label><input type="radio" name="autoOpen" value="denied"><span>許可しない</span></label>
+        <legend class="label">「つぎへ」で　Google マップ　を　じどう　で　ひらく</legend>
+        <label><input type="radio" name="autoOpen" value="granted"><span>ゆるす</span></label>
+        <label><input type="radio" name="autoOpen" value="denied"><span>ゆるさない</span></label>
       </fieldset>
       <fieldset class="choice">
-        <legend class="label">開いたときの表示</legend>
-        <label><input type="radio" name="mode" value="search"><span>場所を表示</span></label>
-        <label><input type="radio" name="mode" value="route"><span>現在地からの経路</span></label>
+        <legend class="label">ひらいた　とき　の　ひょうじ</legend>
+        <label><input type="radio" name="mode" value="search"><span>ばしょ</span></label>
+        <label><input type="radio" name="mode" value="route"><span>いま　いる　ところ　から　の　みち</span></label>
       </fieldset>
     </div>
 
     <div class="win">
       <h2 class="win-title">データ</h2>
-      <p class="hint">登録した内容は この端末の中だけに保存され、外へは送られません。機種変更のときは バックアップを書き出してください。</p>
+      <p class="hint">とうろく　した　ないよう　は　この　スマホ　の　なか　だけ　に　ほぞん　され、そと　には　おくられない。きしゅへんこう　の　とき　は　バックアップ　を　かきだしてね。</p>
       <div class="cmd-row">
-        <button type="button" class="cmd" id="btn-export">バックアップを書き出す</button>
-        <button type="button" class="cmd" id="btn-import">バックアップを読み込む</button>
-        <button type="button" class="cmd danger" id="btn-clear">すべて削除する</button>
+        <button type="button" class="cmd" id="btn-export">バックアップ　を　かきだす</button>
+        <button type="button" class="cmd" id="btn-import">バックアップ　を　よみこむ</button>
+        <button type="button" class="cmd danger" id="btn-clear">ぜんぶ　けす</button>
       </div>
       <input type="file" id="import-file" accept="application/json,.json" hidden>
     </div>
@@ -157,24 +157,24 @@
 </main>
 
 <footer class="foot">
-  <p>データは端末の中だけに保存されます。ログイン不要・外部送信なし。</p>
+  <p>データ　は　この　スマホ　の　なか　だけ。ログイン　なし・そと　へ　の　そうしん　なし。</p>
 </footer>
 </div>
 
 <!-- Google マップ自動起動の許可 -->
 <dialog id="perm" class="win dialog" aria-labelledby="perm-title">
-  <p class="win-title">案内人</p>
-  <p id="perm-title" class="say-big">Google マップを 自動で開いても よろしいですか？</p>
-  <p class="hint">許可していただくと「次へ」を押すたびに、次の住所を Google マップで お開きします。送られるのは 開く住所だけです。設定で いつでも変えられます。</p>
+  <p class="win-title">あんないにん</p>
+  <p id="perm-title" class="say-big">Google マップ　を　じどう　で　ひらいて　いい？</p>
+  <p class="hint">ゆるす　と　「つぎへ」を　おす　たび　に、つぎ　の　ばしょ　を　Google マップ　で　ひらくよ。おくる　の　は　ひらく　じゅうしょ　だけ。せってい　で　いつでも　かえられる。</p>
   <div class="cmd-col">
-    <a id="perm-allow" class="cmd" target="_blank" rel="noopener noreferrer">はい（開く）</a>
+    <a id="perm-allow" class="cmd" target="　blank" rel="noopener noreferrer">はい（ひらく）</a>
     <button type="button" class="cmd" id="perm-deny">いいえ</button>
   </div>
 </dialog>
 
 <!-- はい／いいえ の確認 -->
 <dialog id="ask" class="win dialog" aria-labelledby="ask-msg">
-  <p class="win-title">案内人</p>
+  <p class="win-title">あんないにん</p>
   <p id="ask-msg" class="say-big"></p>
   <div class="cmd-col">
     <button type="button" class="cmd" id="ask-yes">はい</button>
@@ -183,7 +183,7 @@
 </dialog>
 
 <div id="toast" class="win toast" hidden><span id="toast-text" aria-hidden="true"></span><span class="sr-only" id="toast-sr" role="status" aria-live="polite"></span><span class="more" aria-hidden="true">▼</span></div>
-<noscript><p class="noscript">このアプリを使うには JavaScript を有効にしてください。</p></noscript>
+<noscript><p class="noscript">この　アプリ　を　つかう　には　JavaScript　を　オン　に　してね。</p></noscript>
 <script src="boot.js"></script>
 <script src="app.js" defer></script>
 </body>

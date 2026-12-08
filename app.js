@@ -74,7 +74,7 @@
 
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
-    catch (e) { toast('保存できませんでした。ブラウザの保存領域を ご確認ください。'); return false; }
+    catch (e) { toast('ほぞん　できなかった……。ブラウザ　の　ほぞん　りょういき　を　みてね。'); return false; }
   }
 
   function placeById(id) {
@@ -105,7 +105,7 @@
     a.href = mapUrl(p.address);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', p.name + ' を Google マップで開く');
+    a.setAttribute('aria-label', p.name + '　を　Google マップ　で　ひらく');
     a.appendChild(el('span', 'num', numText));
     var body = el('span', 'place-body');
     body.appendChild(el('span', 'place-name', p.name));
@@ -190,26 +190,25 @@
   function scrollToWin(id) { return function () { $(id).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }; }
 
   function talkToday(items, next) {
-    var g = greeting();
     if (!state.places.length) {
-      say('talk-today', g + '。はじめまして、案内人です。\n登録した住所へ、ワンタップで ご案内します。\nまずは 行き先の住所を 登録しましょう。', [{ label: '住所を登録する', href: '#/settings' }]);
+      say('talk-today', 'はじめまして！\nまずは　いきさき　の　ばしょ　を\nとうろく　しよう。', [{ label: 'ばしょ　を　とうろく', href: '#/settings' }]);
     } else if (!items.length) {
-      say('talk-today', g + '。\n本日は どこへ 行きましょうか？\n下の一覧から 行き先を えらんでください。', [{ label: '行き先をえらぶ', run: scrollToWin('pick-win') }]);
+      say('talk-today', 'きょう　は　どこに　いく？\nばしょ　いちらん　から　えらんでね。', [{ label: 'いきさき　を　えらぶ', run: scrollToWin('pick-win') }]);
     } else if (next === 0) {
-      say('talk-today', '本日の行き先は 全部で ' + items.length + ' か所ですね。\n最初は「' + items[0].name + '」です。\n準備が できたら 出発しましょう。', [{ label: '行き先を見る', run: scrollToWin('today-win') }]);
+      say('talk-today', 'きょう　の　いきさき　は　' + items.length + '　かしょ。\nさいしょ　は　「' + items[0].name + '」。\nじゅんび　が　できたら　しゅっぱつ　しよう！', [{ label: 'いきさき　を　みる', run: scrollToWin('today-win') }]);
     } else if (next < items.length) {
-      say('talk-today', '「' + items[next - 1].name + '」に 到着ですね。おつかれさまです。\n次は「' + items[next].name + '」です。\nあと ' + (items.length - next) + ' か所です。', []);
+      say('talk-today', '「' + items[next - 1].name + '」に　ついた！\nつぎ　は　「' + items[next].name + '」。\nのこり　' + (items.length - next) + '　かしょ。', []);
     } else {
-      say('talk-today', 'おつかれさまでした！\n本日の行き先は すべて まわりました。\nまた 明日も お手伝いしますね。', [{ label: '本日の行き先をクリアする', run: clearToday }]);
+      say('talk-today', 'おつかれさま！\nきょう　の　いきさき　は　ぜんぶ　まわった。\nまた　あした　も　いっしょに　いこう。', [{ label: 'いきさき　を　クリア', run: clearToday }]);
     }
   }
   function talkPlaces() {
-    if (!state.places.length) say('talk-places', 'まだ 住所が 登録されていません。\n設定から 登録できますよ。', [{ label: '住所を登録する', href: '#/settings' }]);
-    else say('talk-places', '登録されている住所は ' + state.places.length + ' 件です。\nどこを 地図で 開きますか？', []);
+    if (!state.places.length) say('talk-places', 'まだ　ばしょ　が　ないよ。\nせってい　から　とうろく　できるよ。', [{ label: 'ばしょ　を　とうろく', href: '#/settings' }]);
+    else say('talk-places', 'ばしょ　は　' + state.places.length + '　かしょ　ある。\nどこ　を　ひらく？', []);
   }
   function talkSettings() {
     var p = editingId && placeById(editingId);
-    say('talk-settings', p ? '「' + p.name + '」の内容を 直しますね。\n新しい内容を 教えてください。' : '住所の登録ですね。\n名前と住所を 教えてください。\n入力した内容は この端末の中だけに しまっておきます。');
+    say('talk-settings', p ? '「' + p.name + '」を　なおすね。\nあたらしい　ないよう　を　おしえて。' : 'あたらしい　ばしょ　を　とうろく　するね。\nなまえ　と　じゅうしょ　を　おしえて。');
   }
 
   /* ---------- はい／いいえ ---------- */
@@ -242,10 +241,10 @@
     list.textContent = '';
     items.forEach(function (p, i) {
       var li = el('li', i < next ? 'done' : (i === next ? 'current' : ''));
-      var a = mapLink(p, i < next ? '済' : pad(i + 1));
+      var a = mapLink(p, i < next ? 'すみ' : pad(i + 1));
       a.dataset.index = String(i);
       li.appendChild(a);
-      li.appendChild(cmdBtn(p.name + ' を本日の行き先から外す', '外す', 'remove', p.id));
+      li.appendChild(cmdBtn(p.name + '　を　いきさき　から　はずす', 'はずす', 'remove', p.id));
       list.appendChild(li);
     });
     list.hidden = items.length === 0;
@@ -266,7 +265,7 @@
     if (target) {
       btn.href = mapUrl(target.address);
       $('next-name').textContent = target.name;
-      btn.querySelector('.next-label').textContent = next === 0 ? '出発する' : '次へ';
+      btn.querySelector('.next-label').textContent = next === 0 ? 'しゅっぱつ' : 'つぎへ';
     } else {
       btn.removeAttribute('href');
     }
@@ -285,8 +284,8 @@
       li.appendChild(left);
       var actions = el('span', 'row-actions');
       actions.appendChild(inToday
-        ? cmdBtn(p.name + ' を本日の行き先から外す', '外す', 'remove', p.id)
-        : cmdBtn(p.name + ' を本日の行き先に加える', '加える', 'add', p.id));
+        ? cmdBtn(p.name + '　を　いきさき　から　はずす', 'はずす', 'remove', p.id)
+        : cmdBtn(p.name + '　を　いきさき　に　くわえる', 'くわえる', 'add', p.id));
       li.appendChild(actions);
       pick.appendChild(li);
     });
@@ -329,7 +328,7 @@
     }
     // 許可しない設定: 自動では開かず、次の住所へ進めるだけ
     advanceAfterOpen(index);
-    toast('自動では開かない設定です。「' + target.name + '」は 一覧を タップして 開いてくださいね。');
+    toast('じどう　で　は　ひらかない　せってい　だよ。「' + target.name + '」は　いきさき　を　タップ　して　ひらいてね。');
   }
 
   function onTodayListClick(ev) {
@@ -351,9 +350,9 @@
     var p = placeById(btn.dataset.id);
     if (!p) return;
     if (btn.dataset.action === 'add') {
-      if (state.today.ids.length >= LIMITS.today) { toast('本日の行き先は ' + LIMITS.today + ' か所までです。'); return; }
+      if (state.today.ids.length >= LIMITS.today) { toast('いきさき　は　' + LIMITS.today + '　かしょ　まで。'); return; }
       if (state.today.ids.indexOf(p.id) === -1) state.today.ids.push(p.id);
-      toast('「' + p.name + '」ですね。行き先に 加えました。');
+      toast('「' + p.name + '」を　いきさき　に　くわえた！');
     } else {
       removeFromToday(p.id);
     }
@@ -383,14 +382,14 @@
       var li = el('li');
       li.appendChild(rowBody(p));
       var actions = el('span', 'row-actions');
-      var up = cmdBtn(p.name + ' を上へ', '↑', 'up', p.id);
+      var up = cmdBtn(p.name + '　を　うえ　へ', '↑', 'up', p.id);
       up.disabled = i === 0;
-      var down = cmdBtn(p.name + ' を下へ', '↓', 'down', p.id);
+      var down = cmdBtn(p.name + '　を　した　へ', '↓', 'down', p.id);
       down.disabled = i === state.places.length - 1;
       actions.appendChild(up);
       actions.appendChild(down);
-      actions.appendChild(cmdBtn(p.name + ' を編集', '直す', 'edit', p.id));
-      actions.appendChild(cmdBtn(p.name + ' を削除', '削除', 'delete', p.id, 'danger'));
+      actions.appendChild(cmdBtn(p.name + '　を　なおす', 'なおす', 'edit', p.id));
+      actions.appendChild(cmdBtn(p.name + '　を　けす', 'けす', 'delete', p.id, 'danger'));
       li.appendChild(actions);
       list.appendChild(li);
     });
@@ -407,8 +406,8 @@
   function resetForm() {
     editingId = null;
     $('place-form').reset();
-    $('form-title').textContent = '住所を登録する';
-    $('f-submit').textContent = '登録する';
+    $('form-title').textContent = 'ばしょ　を　とうろく';
+    $('f-submit').textContent = 'とうろく　する';
     talkSettings();
     $('f-cancel').hidden = true;
     $('form-error').hidden = true;
@@ -425,19 +424,19 @@
     var name = clean($('f-name').value, LIMITS.name);
     var address = clean($('f-address').value, LIMITS.address);
     var memo = clean($('f-memo').value, LIMITS.memo);
-    if (!name) { showError('名前を 教えてください。'); $('f-name').focus(); return; }
-    if (!address) { showError('住所を 教えてください。'); $('f-address').focus(); return; }
+    if (!name) { showError('なまえ　を　おしえて。'); $('f-name').focus(); return; }
+    if (!address) { showError('じゅうしょ　を　おしえて。'); $('f-address').focus(); return; }
 
     var wasEditing = !!editingId;
     if (editingId) {
       var target = placeById(editingId);
       if (target) { target.name = name; target.address = address; target.memo = memo; }
     } else {
-      if (state.places.length >= LIMITS.places) { showError('登録できるのは ' + LIMITS.places + ' 件までです。'); return; }
+      if (state.places.length >= LIMITS.places) { showError('とうろく　できる　の　は　' + LIMITS.places + '　かしょ　まで。'); return; }
       state.places.push({ id: newId(), name: name, address: address, memo: memo });
     }
     if (!save()) return;
-    toast(wasEditing ? '「' + name + '」の内容を 直しました。' : '「' + name + '」を 登録しました。いつでも 呼び出せますよ。');
+    toast(wasEditing ? '「' + name + '」を　なおした。' : '「' + name + '」を　とうろく　した！');
     resetForm();
     renderAll();
   }
@@ -454,8 +453,8 @@
       $('f-name').value = p.name;
       $('f-address').value = p.address;
       $('f-memo').value = p.memo;
-      $('form-title').textContent = '住所を直す';
-      $('f-submit').textContent = '直す';
+      $('form-title').textContent = 'ばしょ　を　なおす';
+      $('f-submit').textContent = 'なおす';
       talkSettings();
       $('f-cancel').hidden = false;
       $('form-error').hidden = true;
@@ -464,7 +463,7 @@
       return;
     }
     if (action === 'delete') {
-      ask('「' + p.name + '」を 削除しても よろしいですか？').then(function (yes) {
+      ask('「' + p.name + '」を　けして　いい？').then(function (yes) {
         if (!yes) return;
         var idx = state.places.indexOf(p);
         if (idx === -1) return;
@@ -473,7 +472,7 @@
         if (editingId === p.id) resetForm();
         save();
         renderAll();
-        toast('「' + p.name + '」を 削除しました。');
+        toast('「' + p.name + '」を　けした。');
       });
       return;
     }
@@ -501,26 +500,26 @@
 
   function importData(file) {
     if (!file) return;
-    if (file.size > LIMITS.importBytes) { toast('ファイルが 大きすぎるようです。'); return; }
+    if (file.size > LIMITS.importBytes) { toast('ファイル　が　おおきすぎる。'); return; }
     var reader = new FileReader();
     reader.onload = function () {
       var parsed;
       try { parsed = JSON.parse(String(reader.result)); }
-      catch (e) { toast('このファイルは 読み込めませんでした。'); return; }
+      catch (e) { toast('この　ファイル　は　よみこめない。'); return; }
       var next = sanitize(parsed);
-      if (next.places.length === 0) { toast('使える住所が 見つかりませんでした。'); return; }
+      if (next.places.length === 0) { toast('つかえる　ばしょ　が　みつからない。'); return; }
       var apply = function () {
         next.autoOpen = state.autoOpen; // 許可はこの端末で本人が与えたものだけを使う
         state = next;
         save();
         resetForm();
         renderAll();
-        toast(next.places.length + ' 件の住所を 読み込みました。');
+        toast(next.places.length + '　かしょ　を　よみこんだ！');
       };
       if (!state.places.length) { apply(); return; }
-      ask('今の ' + state.places.length + ' 件を、ファイルの ' + next.places.length + ' 件で 置き換えても よろしいですか？').then(function (yes) { if (yes) apply(); });
+      ask('いま　の　' + state.places.length + '　かしょ　を、ファイル　の　' + next.places.length + '　かしょ　で　おきかえて　いい？').then(function (yes) { if (yes) apply(); });
     };
-    reader.onerror = function () { toast('読み込みに 失敗しました。'); };
+    reader.onerror = function () { toast('よみこみ　に　しっぱい　した。'); };
     reader.readAsText(file);
   }
 
@@ -546,12 +545,12 @@
     renderToday();
   });
   function clearToday() {
-    ask('本日の行き先を クリアしても よろしいですか？（登録した住所は 消えません）').then(function (yes) {
+    ask('いきさき　を　クリア　して　いい？（ばしょ　いちらん　は　きえないよ）').then(function (yes) {
       if (!yes) return;
       state.today = { ids: [], next: 0 };
       save();
       renderToday();
-      toast('本日の行き先を クリアしました。また いつでも どうぞ。');
+      toast('いきさき　を　クリア　した。');
     });
   }
   $('btn-clear-today').addEventListener('click', clearToday);
@@ -570,7 +569,7 @@
     save();
     closeDialog($('perm'));
     renderManage();
-    toast('かしこまりました。自動では 開きません。設定で いつでも 変えられます。');
+    toast('わかった。じどう　で　は　ひらかない。せってい　で　いつでも　かえられるよ。');
   });
   $('perm').addEventListener('cancel', function (e) { e.preventDefault(); closeDialog($('perm')); });
 
@@ -592,15 +591,15 @@
     ev.target.value = '';
   });
   $('btn-clear').addEventListener('click', function () {
-    if (!state.places.length) { toast('削除する データは ありません。'); return; }
-    ask('登録した住所を すべて 削除します。元には 戻せません。本当に よろしいですか？').then(function (yes) {
+    if (!state.places.length) { toast('けす　データ　が　ないよ。'); return; }
+    ask('ばしょ　を　ぜんぶ　けすよ。もと　には　もどせない。ほんとう　に　いい？').then(function (yes) {
       if (!yes) return;
       state.places = [];
       state.today = { ids: [], next: 0 };
       save();
       resetForm();
       renderAll();
-      toast('すべての住所を 削除しました。');
+      toast('ばしょ　を　ぜんぶ　けした。');
     });
   });
   // 別タブでの変更を反映
