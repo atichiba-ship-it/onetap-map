@@ -31,6 +31,8 @@
 </header>
 
 <main>
+  <div id="boot" class="boot" role="alert"><p class="boot-title">読み込み中…</p></div>
+
   <!-- 今日のリスト -->
   <section id="view-today" class="view" hidden>
     <div class="hero">
@@ -161,6 +163,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p class="noscript">このアプリを使うには JavaScript を有効にしてください。</p></noscript>
+<script src="boot.js"></script>
 <script src="app.js" defer></script>
 </body>
 </html>

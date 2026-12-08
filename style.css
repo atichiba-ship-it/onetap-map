@@ -258,3 +258,8 @@ input[type="text"]:focus { outline: 0; border-bottom: 2px solid var(--green); pa
   .brand-name { display: none; }
   .place { grid-template-columns: 2.8rem 1fr auto; }
 }
+
+/* ---------- boot / error ---------- */
+.boot { padding: 4rem var(--gutter); }
+.boot-title { margin: 0 0 1.6rem; font-weight: 700; font-size: 1.6rem; }
+.boot pre { margin: 0; padding: 1.6rem; white-space: pre-wrap; word-break: break-all; font-size: 1.2rem; line-height: 1.6; background: var(--paper-2); border: 1px solid var(--line); }

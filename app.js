@@ -495,6 +495,8 @@
 
   renderAll();
   route();
+  window.__onetapReady = true;
+  document.getElementById('boot').hidden = true;
 
   // スマホのホーム画面から電波がなくても起動できるようにする（https で公開したときのみ有効）
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

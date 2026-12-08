@@ -1,7 +1,7 @@
 /* オフライン起動用。自サイトのファイルだけを扱い、通信できるときは常に最新を取りにいく。 */
 'use strict';
-var CACHE = 'onetap-map-v2';
-var FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png'];
+var CACHE = 'onetap-map-v3';
+var FILES = ['./', 'index.html', 'style.css', 'app.js', 'boot.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
