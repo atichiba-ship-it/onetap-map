@@ -1,4 +1,4 @@
-/* ワンタップ地図 — レトロRPG風デザイン（オリジナル）
+/* マップクエスト — レトロRPG風デザイン（オリジナル）
  * 黒いウィンドウ + 白い二重枠、ドット文字、▶ カーソル、文字送りのメッセージ欄 */
 :root {
   --bg: #000010;
@@ -299,3 +299,4 @@ body.op-lock { overflow: hidden; }
 .op-start { animation: op-appear .01s 3s backwards; }
 .op-skip-hint { visibility: hidden; animation: op-hint 3s; }
 @keyframes op-hint { from, to { visibility: visible; } }
+.foot-note { margin-top: .4rem !important; font-size: 1.1rem; color: #66667a; }
