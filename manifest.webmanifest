@@ -1,6 +1,6 @@
 {
-  "name": "ONE TAP MAP",
-  "short_name": "ONE TAP MAP",
+  "name": "ワンタップ地図",
+  "short_name": "ワンタップ地図",
   "description": "登録した住所をワンタップで Google マップで開く",
   "lang": "ja",
   "start_url": "./",

@@ -1,4 +1,4 @@
-/* ONE TAP MAP
+/* ワンタップ地図
  * セキュリティ方針:
  *  - データは localStorage のみ。外部へは送信しない。
  *  - 画面への出力はすべて textContent。innerHTML は使わない。

@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#fffaf0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ONE TAP MAP">
+<meta name="apple-mobile-web-app-title" content="ワンタップ地図">
 <meta name="format-detection" content="telephone=no, address=no">
-<title>ONE TAP MAP</title>
+<title>ワンタップ地図</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -19,14 +19,14 @@
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="#/" aria-label="ONE TAP MAP ホーム">
+  <a class="brand" href="#/" aria-label="ワンタップ地図 ホーム">
     <span class="brand-mark" aria-hidden="true"></span>
-    <span class="brand-name">ONE TAP MAP</span>
+    <span class="brand-name">ワンタップ地図</span>
   </a>
   <nav class="nav" aria-label="メイン">
-    <a href="#/" data-nav="today">Today</a>
-    <a href="#/places" data-nav="places">Places</a>
-    <a href="#/settings" data-nav="settings">Settings</a>
+    <a href="#/" data-nav="today">今日</a>
+    <a href="#/places" data-nav="places">住所一覧</a>
+    <a href="#/settings" data-nav="settings">設定</a>
   </nav>
 </header>
 
@@ -36,7 +36,7 @@
   <!-- 今日のリスト -->
   <section id="view-today" class="view" hidden>
     <div class="hero">
-      <h1 class="display">TODAY</h1>
+      <h1 class="display">今日の行き先</h1>
       <p class="hero-sub"><span id="today-date"></span><span class="sep">/</span><span id="today-count" class="count">0</span> 件中 <span id="today-done" class="count">0</span> 件完了</p>
     </div>
 
@@ -72,7 +72,7 @@
   <!-- すべての住所 -->
   <section id="view-places" class="view" hidden>
     <div class="hero">
-      <h1 class="display">PLACES</h1>
+      <h1 class="display">住所一覧</h1>
       <p class="hero-sub"><span id="place-count" class="count">0</span> 件の登録先<span class="sep">/</span>タップで地図を開く</p>
     </div>
     <ol id="place-list" class="place-list"></ol>
@@ -85,7 +85,7 @@
   <!-- 設定画面 -->
   <section id="view-settings" class="view" hidden>
     <div class="hero">
-      <h1 class="display">SETTINGS</h1>
+      <h1 class="display">設定</h1>
       <p class="hero-sub">住所の登録と、地図の開き方の設定</p>
     </div>
 
@@ -146,13 +146,13 @@
 </main>
 
 <footer class="site-footer">
-  <p class="footer-display" aria-hidden="true">ONE TAP MAP</p>
+  <p class="footer-display" aria-hidden="true">ワンタップ地図</p>
   <p>データは端末内にのみ保存されます。ログイン不要・外部送信なし。</p>
 </footer>
 
 <!-- Google マップ自動起動の許可確認 -->
 <dialog id="perm" class="dialog" aria-labelledby="perm-title">
-  <p class="num">PERMISSION</p>
+  <p class="num">許可の確認</p>
   <h2 id="perm-title">Google マップを自動で開くことを許可しますか？</h2>
   <p class="muted">許可すると、「次へ」を押すたびに次の住所を Google マップで自動的に開きます。送られるのは開く住所だけです。設定画面でいつでも変更できます。</p>
   <div class="form-actions">

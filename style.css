@@ -263,3 +263,17 @@ input[type="text"]:focus { outline: 0; border-bottom: 2px solid var(--green); pa
 .boot { padding: 4rem var(--gutter); }
 .boot-title { margin: 0 0 1.6rem; font-weight: 700; font-size: 1.6rem; }
 .boot pre { margin: 0; padding: 1.6rem; white-space: pre-wrap; word-break: break-all; font-size: 1.2rem; line-height: 1.6; background: var(--paper-2); border: 1px solid var(--line); }
+
+/* ---------- 日本語表示 ---------- */
+.brand-name, .nav a { font-family: var(--font-jp); letter-spacing: .08em; }
+.display {
+  font-family: var(--font-jp); font-weight: 900;
+  font-size: clamp(4rem, 12vw, 14rem); line-height: 1.15; letter-spacing: .02em;
+}
+.footer-display { font-family: var(--font-jp); font-size: clamp(3.2rem, 10vw, 12rem); letter-spacing: .04em; }
+.dialog p.num { font-family: var(--font-jp); }
+@media (max-width: 480px) {
+  .brand-name { display: inline; font-size: 1.3rem; }
+  .nav { gap: 1.4rem; }
+  .nav a { font-size: 1.3rem; }
+}
