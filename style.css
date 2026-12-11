@@ -338,3 +338,9 @@ textarea:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 2px rg
 #pick-list .row-body { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1; }
 #pick-list .row-body > .mark { flex: none; }
 #pick-list .row-body > :last-child { min-width: 0; flex: 1; }
+
+/* ---------- おすすめ（ちかく） ---------- */
+.near-list { margin-top: 1rem; }
+.near-list li.best .place-name { color: var(--gold); }
+.place-dist { display: block; font-size: 1.3rem; color: var(--green); }
+.near-list li.best .num { color: var(--gold); }

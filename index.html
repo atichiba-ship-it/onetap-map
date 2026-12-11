@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://msearch.gsi.go.jp; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000010">
@@ -83,6 +83,16 @@
         <button type="button" class="cmd" id="btn-restart">さいしょ　から</button>
       </div>
       <button type="button" class="win btn-clear" id="btn-clear-today">クリア</button>
+    </div>
+
+    <div class="win" id="near-win">
+      <h2 class="win-title">おすすめ</h2>
+      <p class="hint">いま　いる　ばしょ　から　いちばん　ちかい　ばしょ　を　さがすよ。</p>
+      <div class="cmd-col">
+        <button type="button" class="cmd" id="btn-near">ちかく　を　さがす</button>
+      </div>
+      <ol id="near-list" class="rows near-list" hidden></ol>
+      <p id="near-note" class="hint" hidden></p>
     </div>
 
     <div class="win" id="pick-win">
@@ -165,8 +175,18 @@
     </div>
 
     <div class="win">
+      <h2 class="win-title">ちかく　さがし</h2>
+      <fieldset class="choice">
+        <legend class="label">じゅうしょ　を　こくどちりいん　に　おくって　いち　を　しらべる</legend>
+        <label><input type="radio" name="nearOk" value="granted"><span>ゆるす</span></label>
+        <label><input type="radio" name="nearOk" value="denied"><span>ゆるさない</span></label>
+      </fieldset>
+      <p class="hint">「ちかく　を　さがす」で　つかう。おくる　の　は　とうろく　した　じゅうしょ　だけ。いま　いる　ばしょ　は　スマホ　の　なか　で　けいさん　して、どこ　にも　おくらない。</p>
+    </div>
+
+    <div class="win">
       <h2 class="win-title">データ</h2>
-      <p class="hint">とうろく　した　ないよう　は　この　スマホ　の　なか　だけ　に　ほぞん　され、そと　には　おくられない。きしゅへんこう　の　とき　は　バックアップ　を　かきだしてね。</p>
+      <p class="hint">とうろく　した　ないよう　は　この　スマホ　の　なか　だけ　に　ほぞん　される。そと　に　おくる　の　は「ちかく　さがし」を　ゆるした　とき　の　じゅうしょ　だけ。きしゅへんこう　の　とき　は　バックアップ　を　かきだしてね。</p>
       <div class="cmd-row">
         <button type="button" class="cmd" id="btn-export">バックアップ　を　かきだす</button>
         <button type="button" class="cmd" id="btn-import">バックアップ　を　よみこむ</button>
@@ -189,7 +209,7 @@
   <p id="perm-title" class="say-big">Google マップ　を　じどう　で　ひらいて　いい？</p>
   <p class="hint">ゆるす　と　「つぎへ」を　おす　たび　に、つぎ　の　ばしょ　を　Google マップ　で　ひらくよ。おくる　の　は　ひらく　じゅうしょ　だけ。せってい　で　いつでも　かえられる。</p>
   <div class="cmd-col">
-    <a id="perm-allow" class="cmd" target="　blank" rel="noopener noreferrer">はい（ひらく）</a>
+    <a id="perm-allow" class="cmd" target="_blank" rel="noopener noreferrer">はい（ひらく）</a>
     <button type="button" class="cmd" id="perm-deny">いいえ</button>
   </div>
 </dialog>

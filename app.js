@@ -44,12 +44,21 @@
     return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
   }
 
+  // 位置（緯度経度）は 数値 と 範囲 を 確かめ、その住所 の もの だけ を 使う
+  function cleanGeo(g, address) {
+    if (!g || typeof g !== 'object' || g.a !== address) return null;
+    var lat = Number(g.lat), lng = Number(g.lng);
+    if (!isFinite(lat) || !isFinite(lng) || lat < 20 || lat > 46 || lng < 122 || lng > 154) return null;
+    return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, a: address };
+  }
+
   // 信頼できない入力（保存データ・読み込みファイル）を安全な形に正規化する
   function sanitize(raw) {
-    var out = { mode: 'route', autoOpen: 'unset', places: [], today: { ids: [], next: 0 } };
+    var out = { mode: 'route', autoOpen: 'unset', nearOk: 'unset', places: [], today: { ids: [], next: 0 } };
     if (!raw || typeof raw !== 'object') return out;
     if (MODES.indexOf(raw.mode) !== -1) out.mode = raw.mode;
     if (PERMS.indexOf(raw.autoOpen) !== -1) out.autoOpen = raw.autoOpen;
+    if (PERMS.indexOf(raw.nearOk) !== -1) out.nearOk = raw.nearOk;
     var seen = {};
     if (Array.isArray(raw.places)) {
       raw.places.slice(0, LIMITS.places).forEach(function (p) {
@@ -59,7 +68,10 @@
         if (!name || !address) return;
         var id = (typeof p.id === 'string' && /^[0-9a-f-]{8,40}$/i.test(p.id) && !seen[p.id]) ? p.id : newId();
         seen[id] = true;
-        out.places.push({ id: id, name: name, address: address, area: clean(p.area, LIMITS.area), memo: cleanMemo(p.memo, LIMITS.memo) });
+        var place = { id: id, name: name, address: address, area: clean(p.area, LIMITS.area), memo: cleanMemo(p.memo, LIMITS.memo) };
+        var geo = cleanGeo(p.geo, address);
+        if (geo) place.geo = geo;
+        out.places.push(place);
       });
     }
     // 今日のリストは「登録済み住所のID」だけを持つ
@@ -343,6 +355,7 @@
     });
     pick.hidden = state.places.length === 0;
     $('pick-empty').hidden = state.places.length !== 0;
+    renderNear();
   }
 
   function removeFromToday(id) {
@@ -449,8 +462,8 @@
     $('manage-empty').hidden = state.places.length !== 0;
     talkSettings();
 
-    document.querySelectorAll('input[name="autoOpen"], input[name="mode"]').forEach(function (r) {
-      r.checked = r.value === (r.name === 'autoOpen' ? state.autoOpen : state.mode);
+    document.querySelectorAll('input[name="autoOpen"], input[name="mode"], input[name="nearOk"]').forEach(function (r) {
+      r.checked = r.value === state[r.name];
       r.parentNode.classList.toggle('on', r.checked);
     });
   }
@@ -485,7 +498,10 @@
     var wasEditing = !!editingId;
     if (editingId) {
       var target = placeById(editingId);
-      if (target) { target.name = name; target.address = address; target.area = area; target.memo = memo; }
+      if (target) {
+        target.name = name; target.address = address; target.area = area; target.memo = memo;
+        if (!cleanGeo(target.geo, address)) delete target.geo;
+      }
     } else {
       if (state.places.length >= LIMITS.places) { showError('とうろく　できる　の　は　' + LIMITS.places + '　かしょ　まで。'); return; }
       state.places.push({ id: newId(), name: name, address: address, area: area, memo: memo });
@@ -567,6 +583,7 @@
       if (next.places.length === 0) { toast('つかえる　ばしょ　が　みつからない。'); return; }
       var apply = function () {
         next.autoOpen = state.autoOpen; // 許可はこの端末で本人が与えたものだけを使う
+        next.nearOk = state.nearOk;
         state = next;
         save();
         resetForm();
@@ -591,6 +608,139 @@
   }
 
   function renderAll() { renderToday(); renderPlaces(); renderManage(); }
+
+  /* ---------- おすすめ: いま いる ばしょ から いちばん ちかい ばしょ ---------- */
+  // いま いる ばしょ は メモリ の なか だけ。ほぞん も 送信 も しない
+  var GSI = 'https://msearch.gsi.go.jp/address-search/AddressSearch?q=';
+  var nearResult = null; // [{ id, d }]
+  var nearMissing = 0;
+  var nearBusy = false;
+
+  function distanceM(a, b) {
+    var R = 6371000, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function fmtDist(m) {
+    if (m < 1000) return 'やく　' + Math.max(10, Math.round(m / 10) * 10) + 'm';
+    if (m < 10000) return 'やく　' + (Math.round(m / 100) / 10) + 'km';
+    return 'やく　' + Math.round(m / 1000) + 'km';
+  }
+
+  function renderNear() {
+    $('near-win').hidden = state.places.length === 0;
+    var list = $('near-list');
+    list.textContent = '';
+    var rows = (nearResult || []).filter(function (r) { return placeById(r.id); }).slice(0, 3);
+    rows.forEach(function (r, i) {
+      var p = placeById(r.id);
+      var inToday = state.today.ids.indexOf(p.id) !== -1;
+      var li = el('li', i === 0 ? 'best' : '');
+      var a = mapLink(p, i === 0 ? '★' : String(i + 1));
+      a.querySelector('.place-body').insertBefore(el('span', 'place-dist', 'ここ　から　' + fmtDist(r.d)), a.querySelector('.place-name'));
+      li.appendChild(a);
+      li.appendChild(inToday
+        ? cmdBtn(p.name + '　を　いきさき　から　はずす', 'はずす', 'remove', p.id)
+        : cmdBtn(p.name + '　を　いきさき　に　くわえる', 'くわえる', 'add', p.id));
+      list.appendChild(li);
+    });
+    list.hidden = rows.length === 0;
+    var note = $('near-note');
+    note.hidden = !nearResult || nearMissing === 0;
+    note.textContent = nearMissing ? 'じゅうしょ　から　いち　が　わからなかった　ばしょ：' + nearMissing + '　かしょ（じゅうしょ　を　くわしく　すると　みつかる　かも）' : '';
+  }
+
+  function getPosition() {
+    return new Promise(function (resolve, reject) {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      }, reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
+    });
+  }
+
+  // こくどちりいん の じゅうしょ けんさく で 1けん しらべる（おくる の は じゅうしょ だけ）
+  function geocode(p) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+    return fetch(GSI + encodeURIComponent(p.address), {
+      credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors', signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var c = Array.isArray(data) && data[0] && data[0].geometry && data[0].geometry.coordinates;
+      var geo = Array.isArray(c) ? cleanGeo({ lat: c[1], lng: c[0], a: p.address }, p.address) : null;
+      if (geo) p.geo = geo;
+      return !!geo;
+    }).catch(function () { return false; }).then(function (ok) { clearTimeout(timer); return ok; });
+  }
+
+  function geocodeMissing() {
+    var todo = state.places.filter(function (p) { return !cleanGeo(p.geo, p.address); });
+    var i = 0;
+    function worker() {
+      if (i >= todo.length) return Promise.resolve();
+      var p = todo[i++];
+      return geocode(p).then(worker);
+    }
+    return Promise.all([worker(), worker(), worker()]).then(function () {
+      if (todo.length) save();
+    });
+  }
+
+  function confirmNear() {
+    if (state.nearOk === 'granted') return Promise.resolve(true);
+    if (state.nearOk === 'denied') {
+      toast('せってい　で「ちかく　さがし」が　ゆるされて　いないよ。');
+      return Promise.resolve(false);
+    }
+    return ask('ちかく　を　さがす　には、とうろく　した　じゅうしょ　を　こくどちりいん　の　サービス　に　おくって　いち　を　しらべる　よ。いま　いる　ばしょ　は　おくらない。つかって　いい？').then(function (yes) {
+      state.nearOk = yes ? 'granted' : 'denied';
+      save();
+      renderManage();
+      if (!yes) toast('わかった。せってい　で　いつでも　かえられるよ。');
+      return yes;
+    });
+  }
+
+  function onNearClick() {
+    if (nearBusy || !state.places.length) return;
+    if (!navigator.geolocation || !window.fetch) { toast('この　ブラウザ　では　いま　いる　ばしょ　が　わからない。'); return; }
+    confirmNear().then(function (ok) {
+      if (!ok) return;
+      nearBusy = true;
+      var btn = $('btn-near');
+      btn.disabled = true;
+      btn.textContent = 'さがして　いる…';
+      var done = function () { nearBusy = false; btn.disabled = false; btn.textContent = 'ちかく　を　さがす'; };
+      Promise.all([getPosition(), geocodeMissing()]).then(function (r) {
+        var here = r[0];
+        var found = [];
+        nearMissing = 0;
+        state.places.forEach(function (p) {
+          var g = cleanGeo(p.geo, p.address);
+          if (g) found.push({ id: p.id, d: distanceM(here, g) }); else nearMissing++;
+        });
+        found.sort(function (a, b) { return a.d - b.d; });
+        nearResult = found;
+        done();
+        renderNear();
+        if (found.length) {
+          toast('「' + placeById(found[0].id).name + '」が　いちばん　ちかいよ！（' + fmtDist(found[0].d) + '）');
+          scrollToWin('near-win')();
+        } else {
+          toast('ばしょ　の　いち　が　わからなかった。でんぱ　の　よい　ところ　で　もう　いちど　ためしてね。');
+        }
+      }, function (err) {
+        done();
+        toast(err && err.code === 1
+          ? 'いま　いる　ばしょ　を　つかう　の　が　ゆるされて　いない。スマホ　の　せってい　を　みてね。'
+          : 'いま　いる　ばしょ　が　わからなかった。もう　いちど　ためしてね。');
+      });
+    });
+  }
 
   /* ---------- 起動 ---------- */
   /* ---------- エリア の プルダウン ---------- */
@@ -650,6 +800,7 @@
   }
   bindLongPress($('today-list'));
   bindLongPress($('place-list'));
+  bindLongPress($('near-list'));
 
   var memoId = null;
   function updateMemoCount() { $('memo-count').textContent = String(Array.from($('memo-text').value).length); }
@@ -681,6 +832,8 @@
   $('btn-next').addEventListener('click', onNextClick);
   $('today-list').addEventListener('click', onTodayListClick);
   $('pick-list').addEventListener('click', onPickClick);
+  $('near-list').addEventListener('click', onPickClick);
+  $('btn-near').addEventListener('click', onNearClick);
   $('btn-restart').addEventListener('click', function () {
     state.today.next = 0;
     save();
@@ -718,9 +871,10 @@
   $('place-form').addEventListener('submit', onSubmit);
   $('f-cancel').addEventListener('click', resetForm);
   $('manage-list').addEventListener('click', onManageClick);
-  document.querySelectorAll('input[name="autoOpen"], input[name="mode"]').forEach(function (r) {
+  document.querySelectorAll('input[name="autoOpen"], input[name="mode"], input[name="nearOk"]').forEach(function (r) {
     r.addEventListener('change', function () {
       if (r.name === 'autoOpen' && PERMS.indexOf(r.value) !== -1) state.autoOpen = r.value;
+      if (r.name === 'nearOk' && PERMS.indexOf(r.value) !== -1) state.nearOk = r.value;
       if (r.name === 'mode' && MODES.indexOf(r.value) !== -1) state.mode = r.value;
       save();
       renderAll();

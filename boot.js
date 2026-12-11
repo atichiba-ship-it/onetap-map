@@ -24,6 +24,9 @@
   }
 
   window.addEventListener('error', function (e) {
+    // 画像・スタイル が 読めない だけ なら アプリ は うごく ので、エラー画面 は 出さない
+    var t = e.target;
+    if (t && t !== window && t.tagName && t.tagName !== 'SCRIPT') return;
     var where = e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '';
     errors.push('エラー: ' + (e.message || (e.target && e.target.src) || '不明') + where);
     show('アプリでエラーが起きました。この画面のスクリーンショットを送ってください。');
