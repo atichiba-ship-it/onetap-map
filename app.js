@@ -10,20 +10,31 @@
   'use strict';
 
   var STORAGE_KEY = 'onetap-map:v1';
-  var LIMITS = { name: 40, address: 200, memo: 80, places: 200, today: 20, importBytes: 512 * 1024 };
+  var LIMITS = { name: 40, address: 200, memo: 200, area: 30, places: 200, today: 20, importBytes: 512 * 1024 };
+  var ALL = ''; // エリア「ぜんぶ」
   var MODES = ['search', 'route'];
   var PERMS = ['unset', 'granted', 'denied'];
 
   var $ = function (id) { return document.getElementById(id); };
   var state = load();
   var editingId = null;
+  var pickArea = ALL;
 
   /* ---------- データ ---------- */
   function clean(value, max) {
     if (typeof value !== 'string') return '';
     // 制御文字・不可視の方向制御文字を除去
     return value.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/g, ' ')
-      .replace(/\s+/g, ' ').trim().slice(0, max);
+      .replace(/\s+/g, function (m) { return m.indexOf('\u3000') !== -1 ? '\u3000' : ' '; }).trim().slice(0, max); // 全角スペース は のこす
+  }
+
+  // メモ は 改行 を のこす（それ以外 の 制御文字 は 除去）
+  function cleanMemo(value, max) {
+    if (typeof value !== 'string') return '';
+    return value.replace(/\r\n?/g, '\n')
+      .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, ' ')
+      .split('\n').map(function (l) { return l.replace(/[ \u3000]+$/, ''); }).join('\n')
+      .replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
   }
 
   function newId() {
@@ -48,7 +59,7 @@
         if (!name || !address) return;
         var id = (typeof p.id === 'string' && /^[0-9a-f-]{8,40}$/i.test(p.id) && !seen[p.id]) ? p.id : newId();
         seen[id] = true;
-        out.places.push({ id: id, name: name, address: address, memo: clean(p.memo, LIMITS.memo) });
+        out.places.push({ id: id, name: name, address: address, area: clean(p.area, LIMITS.area), memo: cleanMemo(p.memo, LIMITS.memo) });
       });
     }
     // 今日のリストは「登録済み住所のID」だけを持つ
@@ -81,6 +92,23 @@
     for (var i = 0; i < state.places.length; i++) if (state.places[i].id === id) return state.places[i];
     return null;
   }
+  // じゅうしょ から エリア（区・市町村）を とりだす。うまく とれない とき は とうろく で なおせる
+  function areaOf(address) {
+    var s = String(address || '').replace(/^\s*〒?\s*\d{3}-?\d{4}\s*/, '')
+      .replace(/^(東京都|北海道|京都府|大阪府|[^\s\d]{2,3}県)\s*/, '');
+    var m = s.match(/^([^\s\d]{1,6}?市)(?!市)\s*([^\s\d]{1,4}?区)/); // 政令市 の 区（大阪市北区 など）
+    if (m) return m[1] + m[2];
+    m = s.match(/^([^\s\d]{1,4}?区)/);                            // 東京23区
+    if (m) return m[1];
+    m = s.match(/^[^\s\d]{1,6}?郡\s*([^\s\d]{1,6}?[町村])/);       // ○○郡△△町
+    if (m) return m[1];
+    m = s.match(/^([^\s\d]{1,6}?市)(?!市)/);
+    if (m) return m[1];
+    m = s.match(/^([^\s\d]{1,6}?[町村])/);
+    if (m) return m[1];
+    return 'そのほか';
+  }
+  function placeArea(p) { return p.area || areaOf(p.address); }
   function todayPlaces() { return state.today.ids.map(placeById).filter(Boolean); }
 
   /* ---------- 地図URL（Google マップ固定） ---------- */
@@ -102,6 +130,7 @@
 
   function mapLink(p, numText) {
     var a = el('a', 'place');
+    a.dataset.id = p.id;
     a.href = mapUrl(p.address);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -248,6 +277,7 @@
       list.appendChild(li);
     });
     list.hidden = items.length === 0;
+    $('today-hint').hidden = items.length === 0;
     $('today-empty').hidden = items.length !== 0;
     $('today-count').textContent = String(items.length);
     $('today-done').textContent = String(done);
@@ -270,16 +300,38 @@
       btn.removeAttribute('href');
     }
 
-    // とうろくじゅうしょから えらぶ
+    // ばしょ いちらん から えらぶ（エリア の プルダウン で しぼりこむ）
+    var counts = {};
+    state.places.forEach(function (p) { var a = placeArea(p); counts[a] = (counts[a] || 0) + 1; });
+    var areas = Object.keys(counts).sort(function (x, y) {
+      if (x === 'そのほか') return 1;
+      if (y === 'そのほか') return -1;
+      return x.localeCompare(y, 'ja');
+    });
+    if (pickArea !== ALL && !counts[pickArea]) pickArea = ALL;
+    var sel = $('pick-area');
+    sel.textContent = '';
+    var optAll = el('option', null, 'ぜんぶ（' + state.places.length + '）');
+    optAll.value = ALL;
+    sel.appendChild(optAll);
+    areas.forEach(function (a) {
+      var o = el('option', null, a + '（' + counts[a] + '）');
+      o.value = a;
+      sel.appendChild(o);
+    });
+    sel.value = pickArea;
+    $('pick-area-wrap').hidden = state.places.length === 0;
+
     var pick = $('pick-list');
     pick.textContent = '';
-    state.places.forEach(function (p) {
+    state.places.filter(function (p) { return pickArea === ALL || placeArea(p) === pickArea; }).forEach(function (p) {
       var inToday = state.today.ids.indexOf(p.id) !== -1;
       var li = el('li', inToday ? 'picked' : '');
       var left = el('span', 'row-body');
       left.appendChild(el('span', 'mark', inToday ? '★' : '・'));
       var body = rowBody(p);
       body.style.display = 'inline-block';
+      if (pickArea === ALL) body.insertBefore(el('span', 'area-tag', placeArea(p)), body.firstChild);
       left.appendChild(body);
       li.appendChild(left);
       var actions = el('span', 'row-actions');
@@ -406,6 +458,7 @@
   function resetForm() {
     editingId = null;
     $('place-form').reset();
+    areaTouched = false;
     $('form-title').textContent = 'ばしょ　を　とうろく';
     $('f-submit').textContent = 'とうろく　する';
     talkSettings();
@@ -423,17 +476,19 @@
     ev.preventDefault();
     var name = clean($('f-name').value, LIMITS.name);
     var address = clean($('f-address').value, LIMITS.address);
-    var memo = clean($('f-memo').value, LIMITS.memo);
+    var memo = cleanMemo($('f-memo').value, LIMITS.memo);
+    var areaIn = clean($('f-area').value, LIMITS.area);
+    var area = (areaIn && areaIn !== areaOf(address)) ? areaIn : ''; // じどう と おなじ なら ほぞん しない
     if (!name) { showError('なまえ　を　おしえて。'); $('f-name').focus(); return; }
     if (!address) { showError('じゅうしょ　を　おしえて。'); $('f-address').focus(); return; }
 
     var wasEditing = !!editingId;
     if (editingId) {
       var target = placeById(editingId);
-      if (target) { target.name = name; target.address = address; target.memo = memo; }
+      if (target) { target.name = name; target.address = address; target.area = area; target.memo = memo; }
     } else {
       if (state.places.length >= LIMITS.places) { showError('とうろく　できる　の　は　' + LIMITS.places + '　かしょ　まで。'); return; }
-      state.places.push({ id: newId(), name: name, address: address, memo: memo });
+      state.places.push({ id: newId(), name: name, address: address, area: area, memo: memo });
     }
     if (!save()) return;
     toast(wasEditing ? '「' + name + '」を　なおした。' : '「' + name + '」を　とうろく　した！');
@@ -453,6 +508,8 @@
       $('f-name').value = p.name;
       $('f-address').value = p.address;
       $('f-memo').value = p.memo;
+      $('f-area').value = placeArea(p);
+      areaTouched = !!p.area;
       $('form-title').textContent = 'ばしょ　を　なおす';
       $('f-submit').textContent = 'なおす';
       talkSettings();
@@ -536,6 +593,91 @@
   function renderAll() { renderToday(); renderPlaces(); renderManage(); }
 
   /* ---------- 起動 ---------- */
+  /* ---------- エリア の プルダウン ---------- */
+  $('pick-area').addEventListener('change', function (e) { pickArea = e.target.value; renderToday(); });
+
+  /* ---------- とうろく: エリア を じゅうしょ から じどう で いれる ---------- */
+  var areaTouched = false;
+  $('f-address').addEventListener('input', function () {
+    if (areaTouched) return;
+    var a = areaOf(clean($('f-address').value, LIMITS.address));
+    $('f-area').value = a === 'そのほか' ? '' : a;
+  });
+  $('f-area').addEventListener('input', function () { areaTouched = $('f-area').value.trim() !== ''; });
+
+  /* ---------- ながおし で メモ ---------- */
+  var LONG_PRESS_MS = 550;
+  var press = null, suppressClick = false;
+  function cancelPress() {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press.a.classList.remove('pressing');
+    press = null;
+  }
+  function bindLongPress(listEl) {
+    listEl.addEventListener('pointerdown', function (e) {
+      suppressClick = false;
+      var a = e.target.closest('a.place');
+      if (!a || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      cancelPress();
+      a.classList.add('pressing');
+      press = { a: a, x: e.clientX, y: e.clientY, timer: setTimeout(function () {
+        a.classList.remove('pressing');
+        press = null;
+        suppressClick = true; // この あと に くる タップ（ちず を ひらく）は とめる
+        if (navigator.vibrate) navigator.vibrate(15);
+        openMemo(a.dataset.id);
+      }, LONG_PRESS_MS) };
+    });
+    listEl.addEventListener('pointermove', function (e) {
+      if (press && Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > 12) cancelPress();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { listEl.addEventListener(t, cancelPress); });
+    // Android の ながおし・パソコン の 右クリック・キーボード の メニューキー
+    listEl.addEventListener('contextmenu', function (e) {
+      var a = e.target.closest('a.place');
+      if (!a) return;
+      e.preventDefault();
+      cancelPress();
+      openMemo(a.dataset.id);
+    });
+    listEl.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+  }
+  bindLongPress($('today-list'));
+  bindLongPress($('place-list'));
+
+  var memoId = null;
+  function updateMemoCount() { $('memo-count').textContent = String(Array.from($('memo-text').value).length); }
+  function openMemo(id) {
+    var p = placeById(id);
+    var d = $('memo');
+    if (!p || d.open) return;
+    memoId = id;
+    $('memo-title').textContent = '「' + p.name + '」　の　メモ';
+    $('memo-address').textContent = p.address;
+    $('memo-text').value = p.memo || '';
+    updateMemoCount();
+    openDialog(d);
+    $('memo-text').focus();
+  }
+  $('memo-text').addEventListener('input', updateMemoCount);
+  $('memo-save').addEventListener('click', function () {
+    var p = placeById(memoId);
+    closeDialog($('memo'));
+    if (!p) return;
+    p.memo = cleanMemo($('memo-text').value, LIMITS.memo);
+    if (!save()) return;
+    renderAll();
+    toast(p.memo ? '「' + p.name + '」の　メモ　を　かきこんだ！' : '「' + p.name + '」の　メモ　を　けした。');
+  });
+  $('memo-cancel').addEventListener('click', function () { closeDialog($('memo')); });
+  $('memo').addEventListener('cancel', function (e) { e.preventDefault(); closeDialog($('memo')); });
+
   $('btn-next').addEventListener('click', onNextClick);
   $('today-list').addEventListener('click', onTodayListClick);
   $('pick-list').addEventListener('click', onPickClick);

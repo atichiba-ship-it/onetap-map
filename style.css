@@ -300,3 +300,41 @@ body.op-lock { overflow: hidden; }
 .op-skip-hint { visibility: hidden; animation: op-hint 3s; }
 @keyframes op-hint { from, to { visibility: visible; } }
 .foot-note { margin-top: .4rem !important; font-size: 1.1rem; color: #66667a; }
+
+/* ---------- エリア の プルダウン ---------- */
+.area-pick { display: grid; gap: .2rem; margin-bottom: 1.2rem; }
+.select-wrap { position: relative; display: block; }
+.select-wrap::after { content: "▼"; position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--gold); pointer-events: none; }
+.select-wrap select {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; min-height: 4.8rem; padding: .6rem 4rem .6rem 1rem;
+  background: #000; color: var(--fg); border: 2px solid var(--fg); border-radius: 4px;
+  font: inherit; font-size: 1.7rem; letter-spacing: inherit; cursor: pointer;
+}
+.select-wrap select:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,216,74,.3); }
+.area-tag { display: block; font-size: 1.2rem; color: var(--gold); }
+
+/* ---------- メモ ---------- */
+textarea {
+  width: 100%; padding: .8rem 1rem; resize: vertical;
+  background: #000; color: var(--fg); border: 2px solid var(--fg); border-radius: 4px;
+  font: inherit; font-size: 1.7rem; letter-spacing: inherit; line-height: 1.6;
+}
+textarea::placeholder { color: #55556a; }
+textarea:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,216,74,.3); }
+.place-memo { white-space: pre-line; }
+.memo-count { margin: .4rem 0 .8rem; text-align: right; font-size: 1.2rem; }
+.label em.auto { color: var(--dim); }
+
+/* ながおし: iPhone の リンク プレビュー・もじ せんたく を だされない ように */
+.place { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.place.pressing { background: #1a1a2a; box-shadow: inset 0 0 0 2px var(--gold); transition: background-color .55s steps(4); }
+/* ダイアログ が がめん より たかい とき は なか で スクロール（キーボード が でて いる とき も） */
+.dialog { max-height: calc(100svh - 2.4rem); overflow-y: auto; overscroll-behavior: contain; }
+#memo-text { min-height: 9.6rem; }
+/* ダイアログ は がめん に こてい（.win の position: relative で うわがき されて、スクロール した とき に がめん の そと に でていた） */
+.dialog { position: fixed; inset: 0; }
+/* えらぶ の ぎょう: ながい じゅうしょ でも しるし の した に まわりこまない */
+#pick-list .row-body { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1; }
+#pick-list .row-body > .mark { flex: none; }
+#pick-list .row-body > :last-child { min-width: 0; flex: 1; }

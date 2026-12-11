@@ -68,6 +68,7 @@
 
     <div class="win" id="today-win">
       <h1 class="win-title">いきさき</h1>
+      <p class="hint" id="today-hint" hidden>タップ　で　ちず、ながおし　で　メモ　を　かける</p>
       <ol id="today-list" class="rows today-list"></ol>
       <p id="today-empty" class="say" hidden>まだ　いきさき　が　ないよ。</p>
     </div>
@@ -86,6 +87,10 @@
 
     <div class="win" id="pick-win">
       <h2 class="win-title">ばしょ　いちらん　から　えらぶ</h2>
+      <label class="area-pick" id="pick-area-wrap">
+        <span class="label">エリア　を　えらぶ</span>
+        <span class="select-wrap"><select id="pick-area" aria-label="エリア　を　えらぶ"></select></span>
+      </label>
       <ul id="pick-list" class="rows"></ul>
       <p id="pick-empty" class="say" hidden>まだ　ばしょ　が　ないよ。</p>
     </div>
@@ -124,8 +129,12 @@
           <input id="f-address" type="text" maxlength="200" placeholder="れい）東京都千代田区丸の内1-9-1" required>
         </label>
         <label class="field">
+          <span class="label">エリア<em class="auto">じどう</em></span>
+          <input id="f-area" type="text" maxlength="30" placeholder="じゅうしょ　から　じどう　で　はいる">
+        </label>
+        <label class="field">
           <span class="label">メモ</span>
-          <input id="f-memo" type="text" maxlength="80" placeholder="れい）ちゅうしゃじょう　は　うらがわ">
+          <textarea id="f-memo" rows="2" maxlength="200" placeholder="れい）ちゅうしゃじょう　は　うらがわ"></textarea>
         </label>
         <p id="form-error" class="form-error" role="alert" hidden></p>
         <div class="cmd-row">
@@ -182,6 +191,19 @@
   <div class="cmd-col">
     <a id="perm-allow" class="cmd" target="　blank" rel="noopener noreferrer">はい（ひらく）</a>
     <button type="button" class="cmd" id="perm-deny">いいえ</button>
+  </div>
+</dialog>
+
+<!-- メモ の へんしゅう（いきさき を ながおし） -->
+<dialog id="memo" class="win dialog" aria-labelledby="memo-title">
+  <p class="win-title">メモ</p>
+  <p id="memo-title" class="say-big"></p>
+  <p id="memo-address" class="hint"></p>
+  <textarea id="memo-text" rows="4" maxlength="200" aria-labelledby="memo-title" placeholder="れい）ちゅうしゃじょう　は　うらがわ。インターホン　は　2ばん。"></textarea>
+  <p class="hint memo-count"><span id="memo-count">0</span>／200</p>
+  <div class="cmd-col">
+    <button type="button" class="cmd" id="memo-save">かきこむ</button>
+    <button type="button" class="cmd" id="memo-cancel">やめる</button>
   </div>
 </dialog>
 
